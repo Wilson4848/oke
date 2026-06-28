@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Investasi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <div id="login-page" class="min-h-screen flex items-center justify-center fade-in">
+        <div class="bg-white p-8 rounded-xl shadow-2xl w-full max-w-md border border-gray-100">
+            <div class="text-center mb-8">
+                <div class="bg-blue-600 text-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-900">Portal Investasi</h1>
+                <p class="text-gray-500 mt-2 text-sm">Silakan masuk ke akun perusahaan</p>
+            </div>
+            <form id="login-form" class="space-y-6">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Nama Pengguna</label>
+                    <input type="text" id="username" required class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all" placeholder="Masukkan nama pengguna">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Kata Sandi</label>
+                    <input type="password" id="password" required class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all" placeholder="••••••••">
+                </div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition-colors shadow-md flex justify-center items-center">
+                    Masuk ke Dasbor
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="dashboard-page" class="hidden min-h-screen pb-12 fade-in">
+        <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="bg-blue-600 p-2 rounded-lg"><svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg></div>
+                    <span class="text-xl font-bold text-gray-900 tracking-tight">InvestPro</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-2 bg-gray-50 px-3 py-1.5 rounded-full border border-gray-200">
+                        <div class="w-2 h-2 rounded-full bg-green-500"></div>
+                        <span id="user-display" class="text-sm font-semibold text-gray-700"></span>
+                    </div>
+                    <button id="logout-btn" class="text-sm text-red-600 hover:text-red-800 font-medium px-3 py-1.5 rounded-lg hover:bg-red-50 transition-colors">Keluar</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 space-y-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold text-gray-900">Ringkasan Portofolio</h1>
+                    <p class="text-gray-500 mt-1 text-sm md:text-base">Pantau kinerja aset perusahaan secara real-time</p>
+                </div>
+                <button id="export-btn" class="w-full md:w-auto bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-2.5 px-6 rounded-lg transition-all shadow-sm hover:shadow-md flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    Unduh Excel Bank
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 border-l-4 border-l-blue-500 hover:shadow-md transition-shadow">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-1">Total Modal Disetor</p>
+                            <h2 id="total-modal" class="text-3xl font-bold text-gray-900">Rp0</h2>
+                        </div>
+                        <div class="p-2 bg-blue-50 rounded-lg"><svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg></div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 border-l-4 border-l-indigo-500 hover:shadow-md transition-shadow">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-1">Nilai Aset Saat Ini</p>
+                            <h2 id="saldo-terpakai" class="text-3xl font-bold text-gray-900">Rp0</h2>
+                        </div>
+                        <div class="p-2 bg-indigo-50 rounded-lg"><svg class="w-6 h-6 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 border-l-4 border-l-gray-300 hover:shadow-md transition-shadow" id="pnl-card">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-1">Total Profit / Loss</p>
+                            <h2 id="total-pnl" class="text-3xl font-bold text-gray-900">Rp0</h2>
+                            <span id="pnl-percent" class="inline-block mt-2 px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-600">0.00%</span>
+                        </div>
+                        <div class="p-2 bg-gray-50 rounded-lg" id="pnl-icon-bg">
+                            <svg class="w-6 h-6 text-gray-500" id="pnl-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-gray-100">
+                <div class="flex items-center gap-2 mb-6 border-b border-gray-100 pb-4">
+                    <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                    <h2 class="text-xl font-bold text-gray-900">Tambah Transaksi Baru</h2>
+                </div>
+                <form id="transaction-form" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6">
+                        
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Tipe Transaksi</label>
+                            <select id="tx-type" required class="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white font-medium shadow-sm">
+                                <option value="BUY">BUY</option>
+                                <option value="SELL">SELL</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Tanggal</label>
+                            <input type="date" id="tx-date" required class="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Waktu (Jam)</label>
+                            <input type="time" id="tx-time" required class="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Simbol Kripto</label>
+                            <input type="text" id="tx-asset" value="BTC" readonly class="w-full px-4 py-2.5 border border-gray-200 rounded-lg bg-gray-100 cursor-not-allowed text-gray-600 font-bold shadow-sm">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Jumlah Koin</label>
+                            <input type="number" id="tx-amount" step="0.00000001" min="0" value="0.00000" required class="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm font-mono">
+                        </div>
+
+                        <div class="lg:col-span-1">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Harga (IDR)</label>
+                            <input type="number" id="tx-price" required class="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm font-mono">
+                            <p id="live-price-hint" class="text-xs text-gray-500 mt-2 font-medium">Memuat harga...</p>
+                        </div>
+                    </div>
+                    <div class="flex justify-end pt-4">
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-8 rounded-lg transition-colors shadow-md flex items-center gap-2">
+                            Simpan Transaksi
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="p-6 border-b border-gray-100 bg-gray-50/50">
+                    <h2 class="text-xl font-bold text-gray-900">Kepemilikan Aset</h2>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm whitespace-nowrap">
+                        <thead class="bg-gray-50 text-gray-600 font-semibold border-b border-gray-200">
+                            <tr>
+                                <th class="px-6 py-4">Aset</th>
+                                <th class="px-6 py-4 text-right">Saldo Koin</th>
+                                <th class="px-6 py-4 text-right">Modal Terpakai (IDR)</th>
+                                <th class="px-6 py-4 text-right">Rata-rata Harga (IDR)</th>
+                                <th class="px-6 py-4 text-right">Harga Saat Ini (IDR)</th>
+                                <th class="px-6 py-4 text-right">Nilai Saat Ini (IDR)</th>
+                                <th class="px-6 py-4 text-right">Profit / Loss</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assets-table" class="divide-y divide-gray-100 bg-white">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="p-6 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
+                    <h2 class="text-xl font-bold text-gray-900">Histori Transaksi</h2>
+                    <span class="text-xs font-medium bg-blue-100 text-blue-800 px-2 py-1 rounded-full">Urutan: Terbaru ke Terlama</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm whitespace-nowrap">
+                        <thead class="bg-gray-50 text-gray-600 font-semibold border-b border-gray-200">
+                            <tr>
+                                <th class="px-6 py-4">Tanggal & Waktu</th>
+                                <th class="px-6 py-4">Tipe</th>
+                                <th class="px-6 py-4">Aset</th>
+                                <th class="px-6 py-4 text-right">Jumlah</th>
+                                <th class="px-6 py-4 text-right">Harga Satuan (IDR)</th>
+                                <th class="px-6 py-4 text-right">Total (IDR)</th>
+                                <th class="px-6 py-4 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table" class="divide-y divide-gray-100 bg-white">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // === DATABASE AKUN KARYAWAN & CEO ===
+        // Anda bisa menambahkan username dan password baru di dalam kurung kurawal ini
+        const userDatabase = {
+            "ceo": "adminrahasia",
+            "keuangan": "uang123",
+            "budi_k": "budi2026",
+            "siti_a": "siti2026"
+        };
+        // ====================================
+
+        let currentUser = null;
+        let portfolioData = { modal: 0, history: [] };
+        let livePrices = { BTC: 0 };
+        let usdrubRate = 15500; 
+
+        // Formats
+        const formatIDR = (num) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(num);
+        const formatCrypto = (num) => parseFloat(num).toFixed(8);
+
+        // API Fetch
+        async function fetchExchangeRate() {
+            try {
+                const res = await fetch('https://api.exchangerate-api.com/v4/latest/USD');
+                const data = await res.json();
+                if(data && data.rates && data.rates.IDR) usdrubRate = data.rates.IDR;
+            } catch (e) { console.log('Error fetch rate, default 15500'); }
+        }
+
+        async function fetchRealtimePrices() {
+            try {
+                const res = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT');
+                const data = await res.json();
+                if(data && data.price) {
+                    const priceInUSD = parseFloat(data.price);
+                    livePrices['BTC'] = priceInUSD * usdrubRate;
+                    document.getElementById('live-price-hint').innerText = `Harga Pasar: ${formatIDR(livePrices['BTC'])}`;
+                    updateDashboard();
+                }
+            } catch (e) {
+                console.log('Error fetch price');
+            }
+        }
+
+        // Login Logic (Telah Diperbarui untuk Cek Password)
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const user = document.getElementById('username').value.trim();
+            const pass = document.getElementById('password').value.trim();
+            
+            // Cek apakah username ada di database dan password cocok
+            if(userDatabase[user] && userDatabase[user] === pass) {
+                currentUser = user;
+                document.getElementById('user-display').innerText = user;
+                document.getElementById('login-page').classList.add('hidden');
+                document.getElementById('dashboard-page').classList.remove('hidden');
+                
+                // Set default datetime to now
+                const now = new Date();
+                document.getElementById('tx-date').value = now.toISOString().split('T')[0];
+                document.getElementById('tx-time').value = now.toTimeString().split(':')[0] + ':' + now.toTimeString().split(':')[1];
+                
+                loadData();
+                fetchExchangeRate().then(fetchRealtimePrices);
+                setInterval(fetchRealtimePrices, 10000); // 10s refresh
+            } else {
+                // Munculkan peringatan jika salah
+                alert("Nama Pengguna atau Kata Sandi salah! Silakan coba lagi.");
+            }
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            currentUser = null;
+            document.getElementById('dashboard-page').classList.add('hidden');
+            document.getElementById('login-page').classList.remove('hidden');
+            document.getElementById('login-form').reset();
+        });
+
+        // Data Management
+        function loadData() {
+            const saved = localStorage.getItem(`portfolio_${currentUser}`);
+            if(saved) {
+                portfolioData = JSON.parse(saved);
+                // backward compatibility: add time if missing
+                portfolioData.history = portfolioData.history.map(h => {
+                    if(!h.time) h.time = "12:00";
+                    return h;
+                });
+            } else {
+                portfolioData = { modal: 0, history: [] };
+            }
+            updateDashboard();
+        }
+
+        function saveData() {
+            localStorage.setItem(`portfolio_${currentUser}`, JSON.stringify(portfolioData));
+        }
+
+        function calculateAssets() {
+            const assets = {};
+            // Urutkan histori dari terlama ke terbaru untuk perhitungan yang akurat
+            const sortedHistory = [...portfolioData.history].sort((a, b) => {
+                const dateA = new Date(a.date + 'T' + a.time);
+                const dateB = new Date(b.date + 'T' + b.time);
+                return dateA - dateB;
+            });
+
+            sortedHistory.forEach(tx => {
+                if(!assets[tx.asset]) assets[tx.asset] = { id: tx.asset, amount: 0, totalModal: 0 };
+                
+                const type = tx.type.toUpperCase();
+                const txAmount = parseFloat(tx.amount);
+                const txTotal = txAmount * parseFloat(tx.price);
+
+                if(type === 'BUY' || type === 'BELI') {
+                    assets[tx.asset].amount += txAmount;
+                    assets[tx.asset].totalModal += txTotal;
+                } else if(type === 'SELL' || type === 'JUAL') {
+                    if(assets[tx.asset].amount > 0) {
+                        const avgBuyPrice = assets[tx.asset].totalModal / assets[tx.asset].amount;
+                        assets[tx.asset].amount -= txAmount;
+                        assets[tx.asset].totalModal -= (avgBuyPrice * txAmount);
+                    }
+                }
+            });
+
+            // Clean up 0 assets
+            return Object.values(assets).filter(a => a.amount > 0.00000001).map(a => {
+                a.avgBuyPrice = a.totalModal / a.amount;
+                a.currentPrice = livePrices[a.id] || a.avgBuyPrice; 
+                return a;
+            });
+        }
+
+        function updateDashboard() {
+            const activeAssets = calculateAssets();
+            
+            let totalModalDisetor = 0;
+            let totalCurrentValue = 0;
+
+            const tbody = document.getElementById('assets-table');
+            tbody.innerHTML = '';
+
+            activeAssets.forEach(a => {
+                totalModalDisetor += a.totalModal;
+                const currentValue = a.amount * a.currentPrice;
+                totalCurrentValue += currentValue;
+                
+                const pnl = currentValue - a.totalModal;
+                const pnlClass = pnl >= 0 ? 'text-emerald-600 font-semibold' : 'text-red-600 font-semibold';
+                const pnlSign = pnl >= 0 ? '+' : '';
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4 font-bold text-gray-900">${a.id}</td>
+                        <td class="px-6 py-4 text-right font-mono">${formatCrypto(a.amount)}</td>
+                        <td class="px-6 py-4 text-right font-mono">${formatIDR(a.totalModal)}</td>
+                        <td class="px-6 py-4 text-right font-mono text-gray-500">${formatIDR(a.avgBuyPrice)}</td>
+                        <td class="px-6 py-4 text-right font-mono text-gray-900">${formatIDR(a.currentPrice)}</td>
+                        <td class="px-6 py-4 text-right font-mono font-semibold">${formatIDR(currentValue)}</td>
+                        <td class="px-6 py-4 text-right font-mono ${pnlClass}">${pnlSign}${formatIDR(pnl)}</td>
+                    </tr>
+                `;
+            });
+
+            if(activeAssets.length === 0) {
+                 tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-8 text-center text-gray-500 italic">Belum ada aset kripto yang dimiliki</td></tr>`;
+            }
+
+            // Update Cards
+            const totalPnl = totalCurrentValue - totalModalDisetor;
+            const pnlPercent = totalModalDisetor > 0 ? (totalPnl / totalModalDisetor * 100).toFixed(2) : 0;
+
+            document.getElementById('total-modal').innerText = formatIDR(totalModalDisetor);
+            document.getElementById('saldo-terpakai').innerText = formatIDR(totalCurrentValue);
+            
+            const pnlEl = document.getElementById('total-pnl');
+            const pnlCard = document.getElementById('pnl-card');
+            const pnlPercentEl = document.getElementById('pnl-percent');
+            
+            pnlEl.innerText = `${totalPnl >= 0 ? '+' : ''}${formatIDR(totalPnl)}`;
+            pnlPercentEl.innerText = `${totalPnl >= 0 ? '+' : ''}${pnlPercent}%`;
+
+            if(totalPnl >= 0) {
+                pnlEl.className = "text-3xl font-bold text-emerald-600";
+                pnlCard.className = "bg-white p-6 rounded-2xl shadow-sm border border-gray-100 border-l-4 border-l-emerald-500 hover:shadow-md transition-shadow";
+                pnlPercentEl.className = "inline-block mt-2 px-2 py-1 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-700";
+            } else {
+                pnlEl.className = "text-3xl font-bold text-red-600";
+                pnlCard.className = "bg-white p-6 rounded-2xl shadow-sm border border-gray-100 border-l-4 border-l-red-500 hover:shadow-md transition-shadow";
+                pnlPercentEl.className = "inline-block mt-2 px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-700";
+            }
+
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const tbody = document.getElementById('history-table');
+            tbody.innerHTML = '';
+
+            // Sort newest to oldest for display
+            const displayHistory = [...portfolioData.history].sort((a, b) => {
+                const dateA = new Date(a.date + 'T' + (a.time || '00:00'));
+                const dateB = new Date(b.date + 'T' + (b.time || '00:00'));
+                return dateB - dateA; // Newest first
+            });
+
+            displayHistory.forEach((tx) => {
+                // Find actual index in original array for deletion
+                const originalIndex = portfolioData.history.indexOf(tx);
+
+                const type = tx.type.toUpperCase();
+                const typeHtml = (type === 'BUY' || type === 'BELI') 
+                    ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700">BUY</span>'
+                    : '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700">SELL</span>';
+                
+                const total = parseFloat(tx.amount) * parseFloat(tx.price);
+
+                // Format DateTime
+                const dateObj = new Date(tx.date + 'T' + (tx.time || '00:00'));
+                const formattedDate = dateObj.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+                const formattedTime = dateObj.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4">
+                            <div class="font-semibold text-gray-900">${formattedDate}</div>
+                            <div class="text-xs text-gray-500">${formattedTime} WIB</div>
+                        </td>
+                        <td class="px-6 py-4">${typeHtml}</td>
+                        <td class="px-6 py-4 font-bold text-gray-700">${tx.asset}</td>
+                        <td class="px-6 py-4 text-right font-mono">${formatCrypto(tx.amount)}</td>
+                        <td class="px-6 py-4 text-right font-mono text-gray-500">${formatIDR(tx.price)}</td>
+                        <td class="px-6 py-4 text-right font-mono font-semibold text-gray-900">${formatIDR(total)}</td>
+                        <td class="px-6 py-4 text-center">
+                            <button onclick="deleteTx(${originalIndex})" class="text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 p-1.5 rounded-lg transition-colors" title="Hapus">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            if(displayHistory.length === 0) {
+                 tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-8 text-center text-gray-500 italic">Belum ada histori transaksi</td></tr>`;
+            }
+        }
+
+        // Add Transaction
+        document.getElementById('transaction-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const type = document.getElementById('tx-type').value;
+            const date = document.getElementById('tx-date').value;
+            const time = document.getElementById('tx-time').value;
+            const asset = document.getElementById('tx-asset').value;
+            const amount = document.getElementById('tx-amount').value;
+            const price = document.getElementById('tx-price').value;
+
+            portfolioData.history.push({
+                date: date,
+                time: time,
+                type: type,
+                asset: asset,
+                amount: parseFloat(amount),
+                price: parseFloat(price)
+            });
+
+            saveData();
+            updateDashboard();
+
+            // Reset form partly
+            document.getElementById('tx-type').value = 'BUY';
+            document.getElementById('tx-amount').value = '0.00000';
+            document.getElementById('tx-price').value = '';
+        });
+
+        // Delete Transaction
+        window.deleteTx = function(index) {
+            if(confirm('Yakin ingin menghapus transaksi ini?')) {
+                portfolioData.history.splice(index, 1);
+                saveData();
+                updateDashboard();
+            }
+        }
+
+        // EXCELJS EXPORT - PROFESSIONAL BANK GRADE
+        document.getElementById('export-btn').addEventListener('click', async () => {
+            if (typeof ExcelJS === 'undefined') {
+                alert("Library ExcelJS belum termuat. Pastikan koneksi internet Anda aktif.");
+                return;
+            }
+
+            const workbook = new ExcelJS.Workbook();
+            workbook.creator = currentUser;
+            workbook.lastModifiedBy = currentUser;
+            workbook.created = new Date();
+            
+            // ----------------------------------------------------
+            // SHEET 1: RINGKASAN PORTOFOLIO (DASHBOARD)
+            // ----------------------------------------------------
+            const wsSummary = workbook.addWorksheet('Ringkasan Aset', {views: [{showGridLines: false}]});
+            
+            // Styling Header Perusahaan
+            wsSummary.mergeCells('A1:G1');
+            const titleCell = wsSummary.getCell('A1');
+            titleCell.value = `LAPORAN PORTOFOLIO INVESTASI KRIPTO`;
+            titleCell.font = { name: 'Arial', family: 2, size: 16, bold: true, color: { argb: 'FFFFFFFF' } };
+            titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } }; // Dark blue/slate
+            titleCell.alignment = { vertical: 'middle', horizontal: 'center' };
+            
+            wsSummary.mergeCells('A2:G2');
+            const subTitleCell = wsSummary.getCell('A2');
+            subTitleCell.value = `Dicetak oleh: ${currentUser} | Tanggal: ${new Date().toLocaleDateString('id-ID')} ${new Date().toLocaleTimeString('id-ID')}`;
+            subTitleCell.font = { name: 'Arial', size: 10, italic: true, color: { argb: 'FF475569' } };
+            subTitleCell.alignment = { vertical: 'middle', horizontal: 'center' };
+
+            wsSummary.getRow(1).height = 30;
+            wsSummary.getRow(2).height = 20;
+
+            // Table Headers
+            const headers = ['Aset', 'Saldo Koin', 'Modal Terpakai', 'Rata-rata Harga', 'Harga Pasar (Live)', 'Total Nilai (Sekarang)', 'Profit / Loss'];
+            const headerRow = wsSummary.addRow(headers);
+            headerRow.height = 25;
+            
+            headerRow.eachCell((cell, colNumber) => {
+                cell.font = { name: 'Arial', bold: true, color: { argb: 'FFFFFFFF' } };
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1D4ED8' } }; // Blue-700
+                cell.alignment = { vertical: 'middle', horizontal: 'center' };
+                cell.border = {
+                    top: {style:'thin', color: {argb:'FFCBD5E1'}},
+                    left: {style:'thin', color: {argb:'FFCBD5E1'}},
+                    bottom: {style:'thin', color: {argb:'FFCBD5E1'}},
+                    right: {style:'thin', color: {argb:'FFCBD5E1'}}
+                };
+            });
+
+            // Column Widths
+            wsSummary.columns = [
+                { key: 'A', width: 15 }, // Aset
+                { key: 'B', width: 20 }, // Saldo
+                { key: 'C', width: 25 }, // Modal
+                { key: 'D', width: 25 }, // Rata
+                { key: 'E', width: 25 }, // Live
+                { key: 'F', width: 25 }, // Total
+                { key: 'G', width: 25 }  // PnL
+            ];
+
+            const activeAssets = calculateAssets();
+            let totalModal = 0;
+            let totalValue = 0;
+
+            activeAssets.forEach(a => {
+                const nilaiSekarang = a.amount * a.currentPrice;
+                const pnl = nilaiSekarang - a.totalModal;
+                totalModal += a.totalModal;
+                totalValue += nilaiSekarang;
+
+                const row = wsSummary.addRow([
+                    a.id,
+                    a.amount,
+                    a.totalModal,
+                    a.avgBuyPrice,
+                    a.currentPrice,
+                    nilaiSekarang,
+                    pnl
+                ]);
+
+                // Styling Data Rows
+                row.eachCell((cell, colNum) => {
+                    cell.font = { name: 'Arial', size: 11 };
+                    cell.border = {
+                        top: {style:'thin', color: {argb:'FFE2E8F0'}},
+                        left: {style:'thin', color: {argb:'FFE2E8F0'}},
+                        bottom: {style:'thin', color: {argb:'FFE2E8F0'}},
+                        right: {style:'thin', color: {argb:'FFE2E8F0'}}
+                    };
+                    
+                    if(colNum === 1) cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                    if(colNum === 2) cell.numFmt = '#,##0.00000000'; // Koin
+                    if(colNum >= 3 && colNum <= 7) {
+                        cell.numFmt = '"Rp"#,##0;[Red]"Rp"-#,##0'; // IDR format
+                    }
+                    
+                    // Warna PnL
+                    if(colNum === 7) {
+                        if(pnl > 0) cell.font = { name: 'Arial', color: { argb: 'FF15803D' }, bold: true }; // Green
+                        else if(pnl < 0) cell.font = { name: 'Arial', color: { argb: 'FFDC2626' }, bold: true }; // Red
+                    }
+                });
+            });
+
+            // Summary Totals
+            const totalPnl = totalValue - totalModal;
+            wsSummary.addRow([]); // empty row
+            const totalRow = wsSummary.addRow(['TOTAL KESELURUHAN', '', totalModal, '', '', totalValue, totalPnl]);
+            
+            wsSummary.mergeCells(`A${totalRow.number}:B${totalRow.number}`);
+            
+            totalRow.eachCell((cell, colNum) => {
+                cell.font = { name: 'Arial', bold: true, size: 12 };
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } }; // Light Gray
+                if(colNum >= 3) cell.numFmt = '"Rp"#,##0;[Red]"Rp"-#,##0';
+                
+                if(colNum === 7) {
+                    if(totalPnl > 0) cell.font = { name: 'Arial', color: { argb: 'FF15803D' }, bold: true, size: 12 };
+                    else if(totalPnl < 0) cell.font = { name: 'Arial', color: { argb: 'FFDC2626' }, bold: true, size: 12 };
+                }
+            });
+
+            // ----------------------------------------------------
+            // SHEET 2: HISTORI TRANSAKSI (LENGKAP)
+            // ----------------------------------------------------
+            const wsHistory = workbook.addWorksheet('Histori Transaksi', {views: [{showGridLines: false}]});
+            
+            wsHistory.mergeCells('A1:G1');
+            const hTitleCell = wsHistory.getCell('A1');
+            hTitleCell.value = `LOG HISTORI TRANSAKSI`;
+            hTitleCell.font = { name: 'Arial', family: 2, size: 16, bold: true, color: { argb: 'FFFFFFFF' } };
+            hTitleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+            hTitleCell.alignment = { vertical: 'middle', horizontal: 'center' };
+            
+            wsHistory.getRow(1).height = 30;
+            wsHistory.addRow([]);
+
+            const hHeaders = ['Tanggal', 'Waktu', 'Tipe', 'Aset Kripto', 'Jumlah Koin', 'Harga Satuan (IDR)', 'Total Transaksi (IDR)'];
+            const hHeaderRow = wsHistory.addRow(hHeaders);
+            hHeaderRow.height = 25;
+            
+            hHeaderRow.eachCell((cell) => {
+                cell.font = { name: 'Arial', bold: true, color: { argb: 'FFFFFFFF' } };
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF334155' } }; // Slate-700
+                cell.alignment = { vertical: 'middle', horizontal: 'center' };
+                cell.border = {
+                    top: {style:'thin', color: {argb:'FFCBD5E1'}},
+                    left: {style:'thin', color: {argb:'FFCBD5E1'}},
+                    bottom: {style:'thin', color: {argb:'FFCBD5E1'}},
+                    right: {style:'thin', color: {argb:'FFCBD5E1'}}
+                };
+            });
+
+            wsHistory.columns = [
+                { key: 'A', width: 15 },
+                { key: 'B', width: 15 },
+                { key: 'C', width: 15 },
+                { key: 'D', width: 15 },
+                { key: 'E', width: 20 },
+                { key: 'F', width: 25 },
+                { key: 'G', width: 30 }
+            ];
+
+            // Sort newest to oldest for excel as well
+            const excelHistory = [...portfolioData.history].sort((a, b) => {
+                const dateA = new Date(a.date + 'T' + (a.time || '00:00'));
+                const dateB = new Date(b.date + 'T' + (b.time || '00:00'));
+                return dateB - dateA; // Newest first
+            });
+
+            excelHistory.forEach(tx => {
+                const totalTx = tx.amount * tx.price;
+                const row = wsHistory.addRow([
+                    tx.date,
+                    tx.time || '00:00',
+                    tx.type.toUpperCase(),
+                    tx.asset,
+                    tx.amount,
+                    tx.price,
+                    totalTx
+                ]);
+
+                row.eachCell((cell, colNum) => {
+                    cell.font = { name: 'Arial', size: 11 };
+                    cell.border = {
+                        top: {style:'thin', color: {argb:'FFE2E8F0'}},
+                        left: {style:'thin', color: {argb:'FFE2E8F0'}},
+                        bottom: {style:'thin', color: {argb:'FFE2E8F0'}},
+                        right: {style:'thin', color: {argb:'FFE2E8F0'}}
+                    };
+
+                    if(colNum <= 4) cell.alignment = { horizontal: 'center' };
+                    if(colNum === 5) cell.numFmt = '#,##0.00000000';
+                    if(colNum === 6 || colNum === 7) cell.numFmt = '"Rp"#,##0';
+
+                    // Tipe Color
+                    if(colNum === 3) {
+                        const t = tx.type.toUpperCase();
+                        if(t === 'BUY' || t === 'BELI') cell.font = { name: 'Arial', color: { argb: 'FF2563EB' }, bold: true }; // Blue
+                        else cell.font = { name: 'Arial', color: { argb: 'FFDC2626' }, bold: true }; // Red
+                    }
+                });
+            });
+
+            // Simpan File
+            const buffer = await workbook.xlsx.writeBuffer();
+            const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            saveAs(blob, `Laporan_Investasi_${currentUser}_${new Date().getTime()}.xlsx`);
+        });
+    </script>
+</body>
+</html>
